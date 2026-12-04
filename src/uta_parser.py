@@ -92,6 +92,15 @@ def _fetch_page(session: requests.Session, url: str) -> str | None:
 # PDF link extraction
 # ---------------------------------------------------------------------------
 
+_AGENCY_DOCUMENT_MARKERS = ("feeschedule", "fee-schedule", "fee_schedule", "fare", "/about-uta/")
+
+
+def _is_agency_document(url: str, text: str) -> bool:
+    """True for PDFs that belong to the agency, not to one route (fees, fares)."""
+    haystack = f"{url.lower()} {text}"
+    return any(marker in haystack for marker in _AGENCY_DOCUMENT_MARKERS) or "fee schedule" in text
+
+
 def _extract_pdf_links(html: str, page_url: str) -> tuple[str | None, str | None]:
     """
     Return (schedule_pdf_url, map_pdf_url) from a route page's HTML.
@@ -113,6 +122,10 @@ def _extract_pdf_links(html: str, page_url: str) -> tuple[str | None, str | None
         absolute = resolve_document_url(page_url, href)
         if absolute:
             pdf_links.append((absolute, tag.get_text(" ", strip=True).lower()))
+
+    # Agency-wide documents (the fee schedule, fare tables) are linked from every route page.
+    # "FeeSchedule" also contains "schedule", and the positional fallback made it every route's map.
+    pdf_links = [(url, text) for url, text in pdf_links if not _is_agency_document(url, text)]
 
     for url, text in pdf_links:
         url_lower = url.lower()
