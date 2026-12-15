@@ -62,6 +62,27 @@ jobs:
           path: fixture/*
           retention-days: 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: first_download
+        continue-on-error: true
+        with:
+          name: maintenance-roundtrip
+          path: restored
+      # The artifact may not be immediately visible to the download API.
+      - name: Wait before first retry
+        if: steps.first_download.outcome == 'failure'
+        run: sleep 20
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: second_download
+        if: steps.first_download.outcome == 'failure'
+        continue-on-error: true
+        with:
+          name: maintenance-roundtrip
+          path: restored
+      - name: Wait before final retry
+        if: steps.second_download.outcome == 'failure'
+        run: sleep 40
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.second_download.outcome == 'failure'
         with:
           name: maintenance-roundtrip
           path: restored
