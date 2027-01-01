@@ -1,7 +1,7 @@
 name: Update Transit Schedules
 
 # Publishes from the deploy pointers only (overview/git-branching-model.md): `production` -> tags uta/pvta,
-# `staging` -> uta-beta/pvta-beta. `main` is integration only and publishes nothing. The monthly cron and manual
+# `staging` -> uta-beta/pvta-beta. `main` is integration only and publishes nothing. The daily cron and manual
 # runs use the workflow definition from the default branch but always check out pointer code.
 
 on:
@@ -14,8 +14,9 @@ on:
       - '.github/workflows/schedule_update.yml'
       - 'requirements.txt'
   schedule:
-    # 00:00 UTC on the 1st of every month (runs from the default branch, builds production code)
-    - cron: "0 0 1 * *"
+    # Daily 09:17 UTC, after midnight in Utah and Massachusetts, so a service change is live on its first morning
+    # (runs from the default branch, builds production code)
+    - cron: "17 9 * * *"
   workflow_dispatch:
     inputs:
       channel:

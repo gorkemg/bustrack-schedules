@@ -6,7 +6,7 @@ This repository follows the BusTrack branching model (project document `overview
 |---|---|---|
 | `main` | default and integration branch; PRs with `security-check` | **no** |
 | `staging` | pointer, fast-forward only | push touching `src/**`, `requirements.txt` or `schedule_update.yml` → `uta-beta`, `pvta-beta` |
-| `production` | pointer, fast-forward only | same paths → `uta`, `pvta`; the monthly cron builds `production` code |
+| `production` | pointer, fast-forward only | same paths → `uta`, `pvta`; the daily cron builds `production` code |
 | `prod-YYYYMMDD-HHMM` | tag on every production promotion | no |
 
 Release tag names are a consumer contract (iOS) and unchanged.
