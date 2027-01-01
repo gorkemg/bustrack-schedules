@@ -10,6 +10,7 @@ This document is the normative specification for the `*_schedules.json` artifact
 |------|-------------------|--------------------|
 | `uta_schedules.json` | `uta` | `uta-beta` |
 | `pvta_schedules.json` | `pvta` | `pvta-beta` |
+| `madison_schedules.json` | `madison` | `madison-beta` |
 
 Base download URL pattern:
 ```
@@ -32,7 +33,7 @@ https://github.com/gorkemg/bustrack-schedules/releases/download/{tag}/{file}
 
 | Field | Type | Nullable | Description |
 |-------|------|----------|-------------|
-| `agency_id` | `string` | No | Short agency identifier. Stable values: `"UTA"`, `"PVTA"`. |
+| `agency_id` | `string` | No | Short agency identifier. Stable values: `"UTA"`, `"PVTA"`, `"MADISON"`. |
 | `schema_version` | `string` | No | Semantic version of this schema. Currently `"1.0"`. Clients should reject files with an unknown major version. |
 | `generated_at` | `string` (ISO 8601, UTC) | No | Timestamp of when the artifact was generated. Format: `YYYY-MM-DDTHH:MM:SS+00:00`. Use for cache freshness checks and display ("Last updated …"). |
 | `routes` | `object` | No | Map of route entries keyed by `route_key` (see below). |
@@ -48,6 +49,7 @@ The key used in the `routes` map depends on the agency:
 |--------|----------|---------|-----------|
 | UTA | GTFS `route_id` (integer as string) | `"87708"` | Stable internal identifier; survives route renumbering |
 | PVTA | GTFS `route_short_name` | `"B43"` | Human-readable; PVTA's route_ids are opaque integers with no consumer value |
+| Madison | GTFS `route_id` | `"A"`, `"80"` | Identical to `route_short_name` |
 
 Clients must treat the key as an **opaque string** — never parse it as a number.
 
@@ -125,6 +127,7 @@ Both `schedule_pdf_url` and `map_pdf_url` being `null` for a route is a valid st
 |--------|--------------|-----------|
 | UTA | `vehicle_type` | Groups routes by mode of transport |
 | PVTA | `region` | Groups routes by geographic service area |
+| Madison | `service_type` | Groups routes by the sections of Metro Transit's website |
 
 A future agency could introduce additional dimension keys. Clients should be written to handle unknown dimension names gracefully (ignore or render generically).
 
@@ -156,6 +159,10 @@ A future agency could introduce additional dimension keys. Clients should be wri
 | `Northampton Area` | `northampton_area` | Northampton / Hampshire County |
 | `Springfield Area` | `springfield_area` | Greater Springfield metro |
 | `Other` | `other` | Routes present in GTFS but not mapped to a region |
+
+### Madison service_type values (exhaustive)
+
+`Rapid Route`, `Local Routes`, `Peak-only`, `UW Service`, `Supplemental Service`, `Other`. Routes 60–64 (school "Extras") have no PDF. `map_pdf_url` is always `null`: Metro Transit publishes no map per route.
 
 ---
 

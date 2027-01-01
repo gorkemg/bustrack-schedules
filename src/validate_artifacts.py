@@ -1,4 +1,4 @@
-"""Validate both downloaded schedule artifacts before release publication."""
+"""Validate all downloaded schedule artifacts before release publication."""
 import json
 import re
 import sys
@@ -11,6 +11,8 @@ except ImportError:
     from security_utils import valid_document_url
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
+# Agency -> grouping dimension that must cover every route.
+AGENCIES = {"UTA": "vehicle_type", "PVTA": "region", "MADISON": "service_type"}
 
 
 def unique_object(pairs):
@@ -53,7 +55,7 @@ def validate(data, agency):
     if not any(route["schedule_pdf_url"] for route in routes.values()):
         raise ValueError("no schedule links found for agency")
     groupings = data.get("groupings")
-    dimension = "region" if agency == "PVTA" else "vehicle_type"
+    dimension = AGENCIES[agency]
     if not isinstance(groupings, dict) or not isinstance(groupings.get(dimension), list) or not groupings[dimension]:
         raise ValueError("missing agency grouping")
     covered = set()
@@ -89,7 +91,7 @@ def load(path):
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) == 2 else Path("output")
     try:
-        for agency in ("UTA", "PVTA"):
+        for agency in AGENCIES:
             validate(load(directory / f"{agency.lower()}_schedules.json"), agency)
             print(f"Validated {agency} schedule artifact")
     except (OSError, ValueError, UnicodeError) as exc:
