@@ -17,6 +17,8 @@ Currently supported agencies: **UTA** (Utah Transit Authority) · **PVTA** (Pion
 │       • Reads GTFS routes.txt (route_id, short_name, color, URL)        │
 │       • ThreadPoolExecutor: fetches each rideuta.com route page          │
 │       • Extracts schedule PDF and map PDF via BeautifulSoup              │
+│       • Service change: takes the new PDF from its effective date on     │
+│       • Renamed pages: falls back to the Schedules & Maps overview       │
 │       • Derives vehicle_type groupings (FrontRunner / TRAX / BRT / …)   │
 │       → output/uta_schedules.json                                        │
 │                                                                          │
