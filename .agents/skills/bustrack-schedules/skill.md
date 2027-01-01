@@ -11,7 +11,7 @@ metadata:
 
 ## Overview
 
-The `bustrack-schedules` pipeline publishes one JSON file per agency to GitHub Releases on a rolling "clobber" basis (updated monthly and on every pipeline push). Mobile clients fetch these files at runtime; no backend proxy is needed.
+The `bustrack-schedules` pipeline publishes one JSON file per agency to GitHub Releases on a rolling "clobber" basis (updated daily and on every pipeline push). Mobile clients fetch these files at runtime; no backend proxy is needed.
 
 Full schema specification: `docs/schema-v1.0.md` in the pipeline repository.  
 Full iOS implementation: [references/ios-integration.md](references/ios-integration.md)  

@@ -10,7 +10,7 @@ Currently supported agencies: **UTA** (Utah Transit Authority) · **PVTA** (Pion
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  GitHub Actions  (cron: 1st of month · push to production/staging · manual)│
+│  GitHub Actions  (cron: daily · push to production/staging · manual)       │
 │                                                                          │
 │  ① Download UTA GTFS zip  →  data/uta/routes.txt                        │
 │  ② uta_parser.py                                                         │
@@ -177,7 +177,7 @@ The workflow (`.github/workflows/schedule_update.yml`) runs on three triggers:
 
 | Trigger | Condition |
 |---------|-----------|
-| `schedule` | Cron `0 0 1 * *` — midnight UTC on the 1st of every month (builds `production` code) |
+| `schedule` | Cron `17 9 * * *` — daily at 09:17 UTC, after midnight in both service areas (builds `production` code) |
 | `push` | A push to the `production` or `staging` pointer (via *Promote*) that touches `src/**`, `.github/workflows/schedule_update.yml`, or `requirements.txt` |
 | `workflow_dispatch` | Manual run from the GitHub Actions UI; input `channel` (`production` or `beta`) selects the pointer |
 
