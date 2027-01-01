@@ -1,7 +1,7 @@
 name: Update Transit Schedules
 
-# Publishes from the deploy pointers only (overview/git-branching-model.md): `production` -> tags uta/pvta,
-# `staging` -> uta-beta/pvta-beta. `main` is integration only and publishes nothing. The daily cron and manual
+# Publishes from the deploy pointers only (overview/git-branching-model.md): `production` -> tags uta/pvta/madison,
+# `staging` -> uta-beta/pvta-beta/madison-beta. `main` is integration only and publishes nothing. The daily cron and manual
 # runs use the workflow definition from the default branch but always check out pointer code.
 
 on:
@@ -91,6 +91,22 @@ jobs:
         continue-on-error: true
         run: python src/pvta_parser.py
 
+      # ── Madison ────────────────────────────────────────────────────────────
+      # The cron runs this file from main with production code, so the steps are skipped until that code has the parser.
+
+      - name: Fetch and Extract Current Madison GTFS Feed
+        if: hashFiles('src/madison_parser.py') != ''
+        id: madison_gtfs
+        continue-on-error: true
+        run: |
+          python src/fetch_gtfs_routes.py "https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip" data/madison/routes.txt
+
+      - name: Run Madison parser
+        if: steps.madison_gtfs.outcome == 'success'
+        id: madison_parser
+        continue-on-error: true
+        run: python src/madison_parser.py
+
       # ── Gate ───────────────────────────────────────────────────────────────
 
       - name: Enforce Workflow Status
@@ -101,6 +117,8 @@ jobs:
           [[ "${{ steps.uta_parser.outcome }}"  == "failure" ]] && FAILED=1
           [[ "${{ steps.pvta_gtfs.outcome }}"  == "failure" ]] && FAILED=1
           [[ "${{ steps.pvta_parser.outcome }}" == "failure" ]] && FAILED=1
+          [[ "${{ steps.madison_gtfs.outcome }}"   == "failure" ]] && FAILED=1
+          [[ "${{ steps.madison_parser.outcome }}" == "failure" ]] && FAILED=1
           if [[ $FAILED -eq 1 ]]; then
             echo "Error: One or more critical ETL steps failed. Failing the workflow to trigger notification."
             exit 1
@@ -116,6 +134,7 @@ jobs:
           path: |
             output/uta_schedules.json
             output/pvta_schedules.json
+            output/madison_schedules.json
           if-no-files-found: error
           retention-days: 1
 
@@ -148,15 +167,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           # Rolling release strategy: one release per agency per channel (tag names are a consumer contract).
-          #   production (production pointer) → tags: uta,      pvta
-          #   beta       (staging pointer)    → tags: uta-beta, pvta-beta
+          #   production (production pointer) → tags: uta,      pvta,      madison
+          #   beta       (staging pointer)    → tags: uta-beta, pvta-beta, madison-beta
           if [ "$CHANNEL" == "production" ]; then
             UTA_TAG="uta"
             PVTA_TAG="pvta"
+            MADISON_TAG="madison"
             PRERELEASE=""
           elif [ "$CHANNEL" == "beta" ]; then
             UTA_TAG="uta-beta"
             PVTA_TAG="pvta-beta"
+            MADISON_TAG="madison-beta"
             PRERELEASE="--prerelease"
           else
             echo "Unsupported channel: $CHANNEL" >&2
@@ -182,3 +203,9 @@ jobs:
 
           echo "Uploading pvta_schedules.json → $PVTA_TAG"
           gh release upload "$PVTA_TAG" output/pvta_schedules.json --clobber
+
+          if [ -f output/madison_schedules.json ]; then
+            _ensure_release "$MADISON_TAG" "Madison Transit Schedules"
+            echo "Uploading madison_schedules.json → $MADISON_TAG"
+            gh release upload "$MADISON_TAG" output/madison_schedules.json --clobber
+          fi

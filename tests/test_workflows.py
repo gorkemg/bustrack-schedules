@@ -34,7 +34,8 @@ class PublishingPipelineTest(unittest.TestCase):
 
     def test_rolling_tag_names_are_unchanged(self):
         text = read("schedule_update.yml")
-        for tag in ('UTA_TAG="uta"', 'PVTA_TAG="pvta"', 'UTA_TAG="uta-beta"', 'PVTA_TAG="pvta-beta"'):
+        for tag in ('UTA_TAG="uta"', 'PVTA_TAG="pvta"', 'UTA_TAG="uta-beta"', 'PVTA_TAG="pvta-beta"',
+                    'MADISON_TAG="madison"', 'MADISON_TAG="madison-beta"'):
             self.assertIn(tag, text)
 
     def test_promote_is_fast_forward_only_and_owner_gated(self):

@@ -2,7 +2,7 @@
 
 Automated ETL pipeline that generates standardized `schedules.json` artifacts for transit agencies, published to GitHub Releases as a lightweight CDN for iOS (and Android) clients.
 
-Currently supported agencies: **UTA** (Utah Transit Authority) · **PVTA** (Pioneer Valley Transit Authority)
+Currently supported agencies: **UTA** (Utah Transit Authority) · **PVTA** (Pioneer Valley Transit Authority) · **Madison** (Metro Transit, City of Madison)
 
 ---
 
@@ -96,6 +96,13 @@ UTA's GTFS `route_url` field points directly to the per-route schedule page, whi
 
 PVTA's web pages sometimes prefix route IDs with `Rt` (e.g. `Rt31`). The parser normalizes these to match GTFS `route_short_name` (e.g. `31`) via `normalize_route_id()`. PVTA uses `route_short_name` as the primary key in the output JSON.
 
+### Madison — Metro Transit
+
+| Source | URL | Used for |
+|--------|-----|----------|
+| GTFS Static feed | `https://transitdata.cityofmadison.com/GTFS/mmt_gtfs.zip` | `route_id`, `route_short_name`, `route_long_name`, `route_color` |
+| Overview and route pages | `https://www.cityofmadison.com/metro/routes-schedules` | Route names, service types, "Print Schedule" PDF |
+
 ---
 
 ## Output JSON — schema overview
@@ -164,8 +171,8 @@ Each upload uses `--clobber`, so the tag always holds the most recent artifact. 
 ### Rolling release strategy
 
 ```
-production pointer  →  tags: uta, pvta            (stable production releases)
-staging pointer     →  tags: uta-beta, pvta-beta  (pre-release, marked in GitHub UI)
+production pointer  →  tags: uta, pvta, madison                 (stable production releases)
+staging pointer     →  tags: uta-beta, pvta-beta, madison-beta  (pre-release, marked in GitHub UI)
 main                →  nothing (integration only; see docs/release-flow.md)
 ```
 
